@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: senizens
+      POSTGRES_USER: senizens
+      POSTGRES_PASSWORD: senizens_local
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - attendance-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "senizens", "-d", "senizens", "-h", "127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  chroma:
+    image: chromadb/chroma:1.5.3
+    ports:
+      - "127.0.0.1:8010:8000"
+    volumes:
+      - chat-memory:/data
+  mongo:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - config-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping: 1})"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+volumes:
+  attendance-data:
+  chat-memory:
+  config-data:

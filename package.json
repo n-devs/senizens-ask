@@ -1,0 +1,45 @@
+{
+  "name": "senizens-ask",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
+    "dev:docker": "docker compose up -d --wait && node scripts/docker-dev.mjs",
+    "data:import": "node --env-file-if-exists=.env scripts/import-attendance.mjs",
+    "start": "node --env-file-if-exists=.env apps/api/main.ts",
+    "config": "node --env-file-if-exists=.env apps/api/config/cli.ts",
+    "memory:check": "node --env-file-if-exists=.env scripts/check-memory.ts",
+    "qwen:code": "qwen",
+    "qwen:check": "node --env-file-if-exists=.env scripts/check-qwen.mjs",
+    "qwen:setup": "node --env-file-if-exists=.env scripts/check-qwen.mjs --setup",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check.mjs && npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "@elitjs/core": "4.0.4",
+    "@elitjs/dom": "4.0.4",
+    "@elitjs/el": "4.0.4",
+    "@elitjs/http": "4.0.4",
+    "@elitjs/log": "0.6.0",
+    "@elitjs/server": "4.0.4",
+    "@elitjs/state": "4.0.4",
+    "@fontsource/ibm-plex-sans-thai": "5.3.0",
+    "@qwencloud/qwencloud-cli": "1.10.0",
+    "ioredis": "5.11.1",
+    "lucide": "1.8.0",
+    "mongodb": "6.21.0",
+    "postgres": "3.4.9",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "25.9.5",
+    "esbuild": "0.28.1",
+    "typescript": "5.9.3"
+  }
+}
