@@ -3,6 +3,7 @@ import type { Answer, AskRequest, Context } from '../../../../packages/contracts
 import type { Dataset } from '../../../../packages/attendance/model.ts'
 import { evidence, group, leaveSummary, metrics, total } from './analyze.ts'
 import { interpret } from './interpret.ts'
+import { bars, kpi, otCards, type CalculatedAnswer } from './card-data.ts'
 
 const { overview, people, days, compare, leave, target, method, cover: holidays } = prompts
 
@@ -26,18 +27,22 @@ function departments({ rows, before }: ReturnType<typeof metrics>) {
   })
 }
 
-export function answer(db: Dataset, request: AskRequest, notes: string[] = []): Answer {
+export function answer(db: Dataset, request: AskRequest, notes: string[] = [], locked?: Pick<Context, 'department' | 'employee'>): CalculatedAnswer {
   const mine = /แผนก(?:ที่(?:ฉัน|ผม|เรา)ดูแล|(?:ของ)?(?:ฉัน|ผม|เรา))/
   if (mine.test(request.question) && !db.catalog.departments.some((d) => request.question.includes(d))) {
+    if (locked?.department) request = { ...request, question: request.question.replace(mine, 'แผนก' + locked.department) }
+    else {
     // Only use an unambiguous user note. Never use an AI-generated department or an old total.
     const departments = notes.map((note) => db.catalog.departments.filter((d) => note.includes(d)))
     const match = departments.findLast((names) => names.length > 0)
     if (match?.length !== 1) return help(db, request.context, 'กรุณาระบุชื่อแผนกที่คุณดูแล')
     request = { ...request, question: request.question.replace(mine, 'แผนก' + match[0]) }
+    }
   }
   const parsed = interpret(db, request)
   if (!parsed.scope) return { ...help(db, request.context, parsed.error), clarify: parsed.clarify }
   const { intent, scope, target: percent } = parsed
+  if (locked) Object.assign(scope, locked)
   if (intent === 'method') {
     return {
       context: scope,
@@ -63,6 +68,7 @@ export function answer(db: Dataset, request: AskRequest, notes: string[] = []): 
     const ranked = departments(result)
     return {
       ...withDetails(),
+      cardSources: [...otCards(result), bars('departments', 'OT ตามแผนก', ranked.map((r) => ({ label: r.name, value: r.current })))],
       title: when + ' รวม ' + amount,
       summary: ranked[0]
         ? 'แผนกที่มี OT สูงสุดคือ' + ranked[0].name + ' รวม ' + num(ranked[0].current) + ' ชั่วโมง'
@@ -93,6 +99,8 @@ export function answer(db: Dataset, request: AskRequest, notes: string[] = []): 
     const leaders = list.filter(([, n]) => n === max).map(([s]) => label(s))
     return {
       ...withDetails(),
+      cardSources: [kpi('peak-ot', daily ? 'OT สูงสุดต่อวัน' : 'OT สูงสุดต่อคน', max), ...otCards(result),
+        ...(daily ? [bars('daily-ot', 'วันที่มี OT สูงสุด', list.map(([s, n]) => ({ label: label(s), value: n })))] : [])],
       title: heading,
       summary: max ? leaders.join(' · ') + ' มี OT สูงสุด ' + num(max) + ' ชั่วโมง' : 'ไม่พบ OT',
       table: max
@@ -108,6 +116,7 @@ export function answer(db: Dataset, request: AskRequest, notes: string[] = []): 
     const reduction = Math.ceil((hours * percent) / 50) / 2
     return {
       ...withDetails(),
+      cardSources: [kpi('reduce-ot', 'ชั่วโมงที่ต้องลด', reduction), kpi('target-ot', 'OT เป้าหมาย', hours - reduction), ...otCards(result)],
       title: 'ต้องลดอย่างน้อย ' + num(reduction) + ' ชั่วโมง',
       summary:
         heading +
@@ -128,6 +137,8 @@ export function answer(db: Dataset, request: AskRequest, notes: string[] = []): 
   if (intent === 'leave') {
     return {
       ...base,
+      cardSources: [kpi('leave-staff', 'พนักงานที่ลา', absence.staff, 'คน'),
+        kpi('leave-shifts', 'เวรที่ตรงกับวันลา', absence.planned, 'เวร'), kpi('overlap', 'เวรวันหยุดตรงช่วงลา', overlap, 'เวร')],
       title: heading + ' มีผู้ลา ' + absence.staff + ' คน',
       summary:
         'มี ' +
@@ -153,6 +164,8 @@ export function answer(db: Dataset, request: AskRequest, notes: string[] = []): 
       .join(' และ ')
     return {
       ...base,
+      cardSources: [kpi('cover-ot', 'OT วันหยุด', coverHours), kpi('cover-shifts', 'เข้าเวรวันหยุด', cover.length, 'เวร'),
+        kpi('cover-staff', 'พนักงานเข้าเวรวันหยุด', new Set(cover.map((row) => row.id)).size, 'คน')],
       title: heading + ' · วันหยุด ' + num(coverHours) + ' ชั่วโมง',
       summary: cover.length
         ? 'พนักงาน ' +
@@ -179,6 +192,8 @@ export function answer(db: Dataset, request: AskRequest, notes: string[] = []): 
     : 'ทั้งหมดเป็น OT หลังเลิกเวรปกติ ไม่พบการเข้าเวรในวันหยุดตามตาราง'
   return {
     ...base,
+    cardSources: [...otCards(result), kpi('cover-ot', 'OT วันหยุด', coverHours), kpi('cover-shifts', 'เข้าเวรวันหยุด', cover.length, 'เวร'),
+      kpi('after-shift', 'OT หลังเลิกเวร', hours - coverHours), kpi('overlap', 'เวรวันหยุดตรงช่วงลา', overlap, 'เวร')],
     title,
     chart,
     change,

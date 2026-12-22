@@ -3,6 +3,12 @@ import type { Child } from '@elitjs/core'
 import type { Grid } from '../../../packages/contracts/ask.ts'
 import type { IconNode } from 'lucide'
 
+// Elit treats short props starting with "c" (cx, cy) as className, so circles
+// are drawn as equivalent arc paths instead.
+export function circlePath(cx: number, cy: number, r: number) {
+  return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
+}
+
 export function icon(paths: IconNode, size = 19) {
   const svg = createElementFactory('svg')
   return svg(
@@ -17,7 +23,9 @@ export function icon(paths: IconNode, size = 19) {
       'stroke-linejoin': 'round',
       'aria-hidden': 'true',
     },
-    paths.map(([name, attrs]) => createElementFactory(name)(attrs)),
+    paths.map(([name, attrs]) => name === 'circle'
+      ? createElementFactory('path')({ d: circlePath(Number(attrs.cx), Number(attrs.cy), Number(attrs.r)) })
+      : createElementFactory(name)(attrs)),
   )
 }
 

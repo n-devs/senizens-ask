@@ -19,13 +19,16 @@ if (import.meta.main) {
 
 // Keep a stale file key out of the watch parent. The loopback API reads it
 // from disk at each restart. Preserve a different, explicit shell override.
-const fileKey = existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')).QWEN_API_KEY : undefined
+const fileEnv = existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')) : {}
+const aiSettings = ['OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_URI']
 const apiEnv = { ...process.env }
 if (['127.0.0.1', '::1', 'localhost'].includes(apiEnv.HOST ?? '127.0.0.1') &&
-    ['dev', 'dev:docker'].includes(apiEnv.npm_lifecycle_event) && apiEnv.QWEN_API_KEY === fileKey)
-  delete apiEnv.QWEN_API_KEY
+    ['dev', 'dev:docker'].includes(apiEnv.npm_lifecycle_event) &&
+    aiSettings.every(name => apiEnv[name] === undefined || apiEnv[name] === fileEnv[name]))
+  for (const name of aiSettings) delete apiEnv[name]
 const buildEnv = { ...process.env }
-delete buildEnv.QWEN_API_KEY
+delete buildEnv.OPENAI_API_KEY
+delete buildEnv.SUPERADMIN_PASSWORD
 const children = [
   spawn(process.execPath, ['scripts/build.mjs', '--watch'], { stdio: 'inherit', env: buildEnv }),
   spawn(process.execPath, ['--watch', 'apps/api/main.ts'], { stdio: 'inherit', env: apiEnv }),

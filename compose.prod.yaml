@@ -1,0 +1,95 @@
+# Production-style deployment: databases with real credentials + the app
+# image from Docker Hub. Isolated from the dev stack (own project name and
+# volumes), and database ports are NOT published — everything stays on the
+# compose network; only the app port is exposed.
+#
+# Setup:
+#   cp .env.prod.example .env.prod    # then fill in / generate the values
+#   docker compose -f compose.prod.yaml --env-file .env.prod up -d
+name: senizens-prod
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env.prod}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env.prod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+    volumes:
+      - attendance-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:?set MONGO_USER in .env.prod}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env.prod}
+    volumes:
+      - config-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh -u $$MONGO_INITDB_ROOT_USERNAME -p $$MONGO_INITDB_ROOT_PASSWORD --quiet --eval 'db.adminCommand({ping: 1})'"]
+      interval: 5s
+      timeout: 4s
+      start_period: 30s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.prod}"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} --no-auth-warning ping | grep -q PONG"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  chroma:
+    image: chromadb/chroma:1.5.3
+    volumes:
+      - chat-memory:/data
+    # No auth in this demo build: keep chroma unpublished so only the compose
+    # network can reach it. The app container is the only client.
+
+  app:
+    image: ${APP_IMAGE:-ndevs250340/senizens-app:latest}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+    ports:
+      - "${APP_HOST:-127.0.0.1}:${APP_PORT:-3210}:3210"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3210
+      HEALTH_PROBE: "true"
+      # Keep "false" while serving plain HTTP; set "true" behind an HTTPS proxy.
+      AUTH_SECURE_COOKIE: ${AUTH_SECURE_COOKIE:-false}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/${MONGO_DB}?authSource=admin
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      CONFIG_TTL_SECONDS: ${CONFIG_TTL_SECONDS:-60}
+      CHROMA_URL: http://chroma:8000
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-}
+      SUPERADMIN_NAME: ${SUPERADMIN_NAME:-}
+      SUPERADMIN_USERNAME: ${SUPERADMIN_USERNAME:-}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_URI: ${OPENAI_URI:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+    restart: unless-stopped
+
+volumes:
+  attendance-data:
+  config-data:
+  redis-data:
+  chat-memory:

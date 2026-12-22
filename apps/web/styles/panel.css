@@ -1,0 +1,437 @@
+/* Right-hand tool panel: quick-open tiles for data sources and active plugins. */
+.side-panel {
+  width: var(--dock, clamp(340px, 36vw, 660px));
+  max-width: calc(100% - var(--side) - 400px);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.panel-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 50px;
+  padding: 0 10px;
+}
+.tab-strip {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dock-tab {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 190px;
+  border-radius: 8px;
+  color: #55555a;
+}
+.dock-tab:hover {
+  background: var(--panel);
+}
+.dock-tab.active {
+  background: var(--wash);
+  color: var(--ink);
+}
+button.tab-main {
+  min-width: 0;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 4px 5px 11px;
+}
+button.tab-main span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.tab-main svg {
+  color: var(--muted);
+}
+button.tab-close {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.dock-tab:not(.active):not(:hover) .tab-close {
+  visibility: hidden;
+}
+button.tab-close:hover {
+  background: var(--hover);
+}
+.panel-tabs > button.square,
+.tab-strip button.square {
+  width: 28px;
+  height: 28px;
+}
+.dock-expanded .workspace {
+  display: none;
+}
+.dock-expanded .side-panel {
+  flex: 1;
+  width: auto;
+  max-width: none;
+}
+.dock-frame-slot {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border-top: 1px solid var(--line);
+}
+#dock-frames {
+  position: fixed;
+  z-index: 2;
+  display: none;
+}
+#dock-frames iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0 0 12px 12px;
+  background: white;
+}
+#dock-frames iframe[hidden] {
+  display: none;
+}
+.tool-body .source-list,
+.tool-body .analysis-full {
+  font-size: 14px;
+}
+/* Plugin pages rendered inside a side-panel tab. */
+.embedded body,
+.embedded .auth-screen,
+.embedded .admin-page,
+.embedded .plugin-shell {
+  background: white;
+}
+.embedded .admin-header,
+.embedded .plugin-sidebar {
+  display: none;
+}
+.embedded .admin-page {
+  min-height: 0;
+  padding: 18px 20px;
+}
+.embedded .admin-grid,
+.embedded .plugin-content {
+  grid-template-columns: minmax(0, 1fr);
+}
+.embedded .plugin-main {
+  padding: 18px 20px;
+}
+.embedded .plugin-page-header h1 {
+  font-size: 24px;
+}
+.embedded .plugin-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px clamp(18px, 2.2vw, 30px) 28px;
+}
+.panel-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 11px 18px;
+  color: var(--muted);
+  background: var(--panel);
+}
+.panel-search:focus-within {
+  border-color: #b9b9be;
+  background: white;
+}
+.panel-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+.panel-section {
+  margin-top: 30px;
+}
+.panel-section + .panel-section {
+  padding-top: 34px;
+  position: relative;
+}
+.panel-section + .panel-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 96px;
+  margin-left: -48px;
+  border-top: 1px solid var(--line);
+}
+.panel-section h2 {
+  font-size: 16px;
+  letter-spacing: 0;
+  margin-bottom: 16px;
+}
+.panel-section .row h2 {
+  margin-bottom: 0;
+}
+.panel-section > .row {
+  margin-bottom: 16px;
+}
+button.link {
+  font-size: 13px;
+  color: #55555a;
+  gap: 3px;
+}
+.open-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px 28px;
+}
+.open-item {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.open-item[hidden] {
+  display: none;
+}
+.open-item strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.open-item small {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.open-tile {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  display: inline-grid;
+  place-items: center;
+  color: #55555a;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.open-tile.app {
+  border: 0;
+  color: white;
+  box-shadow: inset 0 -10px 18px #00000014;
+}
+.open-tile.c0 {
+  background: #f0533a;
+}
+.open-tile.c1 {
+  background: #f6a019;
+}
+.open-tile.c2 {
+  background: #1e9e5c;
+}
+.open-tile.c3 {
+  background: #2f74f0;
+}
+button.open-button {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 3px 13px;
+  border-radius: 999px;
+  background: var(--wash);
+}
+button.open-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.side-panel .warning {
+  margin-top: 34px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--panel);
+  font-size: 13px;
+}
+/* Full view: the conversation is a tab, and the chat floats over the panel. */
+.chat-tab {
+  color: #55555a;
+}
+.chat-tab button.tab-main {
+  padding-right: 11px;
+}
+button.exit-full {
+  flex-shrink: 0;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--wash);
+}
+button.exit-full:hover {
+  background: var(--hover);
+}
+.float-chat {
+  position: fixed;
+  right: 22px;
+  bottom: 18px;
+  z-index: 3;
+  width: min(560px, calc(100vw - 44px));
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 14px 44px #0000001f;
+}
+.float-chat:has(.float-head[hidden]) {
+  padding: 0;
+  border-color: transparent;
+}
+.float-chat.open {
+  height: min(72vh, 680px);
+}
+.float-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px 4px;
+}
+.float-head[hidden] {
+  display: none;
+}
+.float-head button.square {
+  width: 28px;
+  height: 28px;
+}
+.float-grip {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+.float-grip:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.dragging,
+.dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.dragging #dock-frames {
+  pointer-events: none;
+}
+.float-thread {
+  flex: 1;
+  min-height: 0;
+  padding: 0 14px;
+}
+.float-thread .thread {
+  width: auto;
+  padding: 4px 0 16px;
+  font-size: 14px;
+}
+.float-thread .turn h2 {
+  font-size: 19px;
+}
+.float-thread .byline {
+  margin: 18px 0 10px;
+}
+.float-thread .chart {
+  padding: 14px;
+}
+.mini-compose {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+.mini-compose .composer {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.mini-compose .composer-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 12px;
+}
+.float-chat:has(.float-head[hidden]) .composer-box {
+  border-radius: 16px;
+  box-shadow: 0 14px 44px #0000001f;
+}
+.mini-compose textarea {
+  flex: 1;
+  max-height: 120px;
+}
+.mini-compose .composer-bar {
+  margin: 0;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.mini-compose .mode-picker {
+  margin: 0;
+}
+.mini-compose .mode-picker select {
+  max-width: 96px;
+}
+.mini-compose .model-label {
+  font-size: 0;
+  gap: 0;
+}
+.float-chat.minimized {
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+}
+.float-chat.snapping {
+  transition: left 0.2s ease-out, top 0.2s ease-out;
+}
+button.float-restore {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #55555a;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px #00000017;
+  cursor: pointer;
+  touch-action: none;
+}
+button.float-restore:hover {
+  color: var(--ink);
+  background: var(--panel);
+}
+.dock-expanded .panel-body > * {
+  max-width: 780px;
+  margin-inline: auto;
+}

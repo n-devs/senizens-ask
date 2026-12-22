@@ -1,17 +1,22 @@
+/* App frame: a gray canvas holding the sidebar, a white workspace card and a white side panel. */
 .shell {
   display: flex;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  background: var(--bg);
+  padding: 8px 8px 8px 0;
+}
+.collapsed {
+  padding-left: 8px;
 }
 .sidebar {
   width: var(--side);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  padding: 25px 17px 19px;
-  background: #f7f6fc;
-  border-right: 1px solid #efedf6;
+  padding: 6px 10px 4px 12px;
+  background: var(--bg);
 }
 .brand,
 .profile,
@@ -23,41 +28,44 @@
   display: flex;
   align-items: center;
 }
-.brand {
-  gap: 11px;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.55px;
-  padding-left: 9px;
+.sidebar-top {
+  min-height: 40px;
+  margin-bottom: 14px;
 }
-.new-chat {
-  margin: 30px 1px 24px;
-  border-radius: 13px;
-  min-height: 47px;
+.brand {
+  gap: 9px;
   font-size: 15px;
-  box-shadow: 0 3px 5px #43289e10;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  padding-left: 4px;
+}
+.brand img {
+  width: 26px;
+  height: 26px;
 }
 .links {
   display: grid;
-  gap: 3px;
-  padding-bottom: 20px;
+  gap: 1px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
 .links .nav-link {
-  min-height: 45px;
-  gap: 13px;
+  min-height: 36px;
+  gap: 10px;
   justify-content: flex-start;
-  padding: 9px 13px;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 500;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
 }
 .nav-link svg {
-  color: var(--muted);
+  color: #55555a;
 }
-.links .active,
-.active svg {
-  color: var(--violet);
+.kbd {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
 }
 .counter,
 .badge,
@@ -66,35 +74,40 @@
 .tile {
   display: inline-grid;
   place-items: center;
-  color: var(--violet);
+  color: var(--ink);
   background: var(--wash);
   font-weight: 600;
 }
 .counter {
-  font-size: 13px;
-  min-width: 25px;
-  height: 25px;
+  font-size: 12px;
+  min-width: 22px;
+  height: 22px;
   margin-left: auto;
-  border-radius: 8px;
-  background: #ece6ff;
+  border-radius: 6px;
 }
 .history {
-  padding: 23px 0;
+  padding: 14px 0;
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
-.history > small {
-  padding: 0 13px 10px;
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 6px;
+  font-size: 13px;
+  color: #55555a;
 }
 .history-item {
   width: 100%;
   min-width: 0;
-  padding: 12px 13px;
+  min-height: 34px;
+  padding: 6px 8px;
   justify-content: space-between;
   text-align: left;
-  border-radius: 10px;
-  color: #5d5871;
+  border-radius: 8px;
+  color: var(--ink);
   font-size: 14px;
 }
 .history-item span {
@@ -102,43 +115,55 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.history .empty {
+  padding: 4px 8px;
+  font-size: 13px;
+}
 .history-item:hover,
 .links button:hover {
-  background: #eeebfa;
+  background: var(--hover);
+  color: var(--ink);
 }
 .history-item.selected {
-  color: var(--deep);
-  background: #ebe5ff;
+  background: var(--hover);
   font-weight: 500;
 }
 .profile {
-  padding: 18px 9px 2px;
-  gap: 12px;
-  font-size: 15px;
-  border-top: 1px solid var(--line);
+  padding: 10px 4px 2px;
+  gap: 10px;
+  font-size: 14px;
+}
+.profile small {
+  font-size: 11px;
 }
 .avatar {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  font-size: 14px;
-  background: #ebe4fe;
+  font-size: 13px;
+  color: white;
+  background: var(--deep);
 }
-.shell main {
+.workspace {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
 }
 .topbar {
-  min-height: 75px;
-  border-bottom: 1px solid var(--line);
-  gap: 13px;
-  padding: 0 calc(var(--gutter) - 11px);
+  min-height: 50px;
+  gap: 4px;
+  padding: 0 12px;
 }
 .topbar h1 {
   margin-right: auto;
   min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
 }
 .topbar h1 > span {
   display: block;
@@ -166,7 +191,7 @@
   text-overflow: ellipsis;
 }
 .chat-title input:focus {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
   border-radius: 4px;
   text-overflow: clip;
@@ -179,9 +204,6 @@
   padding: 9px 14px;
   gap: 10px;
 }
-.topbar .period:hover {
-  background: var(--panel);
-}
 .mobile,
 .scrim {
   display: none;
@@ -191,24 +213,62 @@
     display: none;
   }
 }
+/* Drag handles fill the 8px gaps between the cards. */
+.resizer {
+  flex: 0 0 8px;
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.resizer::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 2px;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.14s, height 0.14s, margin 0.14s;
+}
+.resizer:hover::after,
+.resizer:focus-visible::after,
+.resizing .resizer:active::after {
+  background: #b9b9be;
+  height: 72px;
+  margin-top: -36px;
+}
+.resizing,
+.resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+.resizing #dock-frames {
+  pointer-events: none;
+}
+@media (max-width: 1100px) {
+  .resizer.dock,
+  .side-panel,
+  .wide {
+    display: none !important;
+  }
+}
 @media (max-width: 800px) {
-  .topbar {
-    min-height: 61px;
-    gap: 5px;
-    padding: 0 10px;
+  .shell {
+    padding: 0;
   }
-  .topbar h1 {
-    font-size: 17px;
-    letter-spacing: -0.5px;
-    font-weight: 700;
-  }
-  .topbar .period {
-    font-size: 13px;
-    gap: 6px;
-    padding: 7px 9px;
-  }
-  .topbar .period svg:first-child {
+  .resizer {
     display: none;
+  }
+  .workspace {
+    border: 0;
+    border-radius: 0;
+  }
+  .topbar {
+    min-height: 54px;
+    padding: 0 8px;
   }
   .desktop {
     display: none;
@@ -220,9 +280,10 @@
     display: none;
     position: fixed;
     inset: 0 auto 0 0;
-    width: min(310px, 87vw);
+    width: min(300px, 86vw);
     z-index: 4;
-    padding-top: 14px;
+    padding-top: 10px;
+    box-shadow: 0 0 40px #0000001f;
   }
   .drawer .sidebar {
     display: flex;
@@ -232,18 +293,6 @@
     position: fixed;
     inset: 0;
     z-index: 3;
-    background: #211b403b;
-  }
-}
-@media (max-width: 360px) {
-  .topbar {
-    gap: 0;
-    padding: 0 6px;
-  }
-  .topbar h1 {
-    font-size: 15px;
-  }
-  .topbar .period {
-    padding: 6px;
+    background: #00000033;
   }
 }

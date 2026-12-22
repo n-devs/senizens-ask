@@ -1,0 +1,10 @@
+.leave-icon { background: #fff0e0; color: #a76127; }
+.leave-actions { justify-content: flex-end; margin-top: 12px; }
+.leave-calendar .ta-calendar-day, .leave-calendar .ta-calendar-blank { min-height: 106px; }
+.leave-calendar .ta-calendar-day small { color: var(--muted); }
+.leave-workflow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.leave-workflow span { padding: 5px 10px; border-radius: 8px; background: #f1f4f5; font-size: 13px; }
+@media (max-width: 700px) {
+  .leave-calendar { min-width: 570px; }
+  .leave-actions { justify-content: flex-start; }
+}

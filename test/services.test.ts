@@ -32,16 +32,24 @@ test('health compares both stores, checks expiry and never returns settings or e
   assert.equal(stale.matches, false)
 })
 
-test('dev updates the application key without losing memory and stops if the key is cleared', async (t) => {
-  const provider = t.mock.fn(async (request: object, key: string) => {
-    assert.equal(key, 'sk-ws-dummy')
-    assert.equal((request as { model: string }).model, 'qwen3.6-flash')
-    return { meta: {}, data: { content: 'ทดสอบสำเร็จ' } }
+test('dev switches AI provider and model without losing memory and stops if the key is cleared', async (t) => {
+  const provider = t.mock.fn(async (url: string | URL | Request, request?: RequestInit) => {
+    if (String(url) === 'https://api.z.ai/api/paas/v4/chat/completions') {
+      assert.equal(new Headers(request?.headers).get('Authorization'), 'Bearer example.secret')
+      assert.equal(JSON.parse(String(request?.body)).model, 'glm-5.4')
+      return Response.json({ choices: [{ message: { content: JSON.stringify({ title: 'AI', summary: 'Z.ai OK' }) } }] })
+    }
+    assert.equal(String(url), 'https://api.openai.com/v1/responses')
+    assert.equal(new Headers(request?.headers).get('Authorization'), 'Bearer sk-proj-dummy')
+    const body = JSON.parse(String(request?.body))
+    assert.equal(body.model, 'gpt-6.2-sol')
+    assert.equal(body.reasoning.effort, 'low')
+    return Response.json({ object: 'response', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ title: 'AI', summary: 'ทดสอบสำเร็จ' }) }] }] })
   })
   const dir = mkdtempSync(join(tmpdir(), 'senizens-key-'))
   const file = join(dir, '.env')
-  const env = { QWEN_API_KEY: 'sk-sp-test', CHROMA_URL: 'http://localhost:8010' }
-  writeFileSync(file, 'QWEN_API_KEY=sk-sp-test')
+  const env = { OPENAI_API_KEY: 'sk-sp-test', CHROMA_URL: 'http://localhost:8010' }
+  writeFileSync(file, 'OPENAI_API_KEY=sk-sp-test')
   const assistant = connectAssistant(env, provider)
   const memory = assistant.memory
   const stop = watchDevKey(assistant, file, env, provider)
@@ -50,20 +58,25 @@ test('dev updates the application key without losing memory and stops if the key
     unlinkSync(file)
     rmdirSync(dir)
   })
-  assert.equal(assistant.keyIssue, 'token-plan')
+  assert.equal(assistant.keyIssue, 'invalid-key')
   assert.equal(typeof assistant.chat, 'undefined')
   async function setKey(value: string) {
-    writeFileSync(file, 'QWEN_API_KEY=' + value)
+    writeFileSync(file, 'OPENAI_API_KEY=' + value)
     for (let i = 0; i < 40 && !!assistant.chat !== !!value; i++) await delay(100)
     assert.equal(assistant.memory, memory)
   }
-  await setKey('sk-ws-dummy')
+  await setKey('sk-proj-dummy')
   assert.equal(assistant.chat?.status(), 'untested')
   assert.equal(provider.mock.callCount(), 0)
-  assert.equal(await assistant.chat?.('ทดสอบ', null, []), 'ทดสอบสำเร็จ')
+  assert.equal((await assistant.chat?.('ทดสอบ', null, []))?.summary, 'ทดสอบสำเร็จ')
   assert.equal(assistant.chat?.status(), 'ready')
+  writeFileSync(file, 'OPENAI_API_KEY=example.secret\nOPENAI_URI=https://api.z.ai/api/paas/v4\nOPENAI_MODEL=glm-5.4')
+  for (let i = 0; i < 40 && assistant.chat?.provider !== 'zai'; i++) await delay(100)
+  assert.equal(assistant.chat?.provider, 'zai')
+  assert.equal(assistant.memory, memory)
+  assert.equal((await assistant.chat?.('test', null, []))?.summary, 'Z.ai OK')
   await setKey('')
   assert.equal(assistant.keyIssue, 'missing-key')
   assert.equal(assistant.chat, undefined)
-  assert.equal(provider.mock.callCount(), 1)
+  assert.equal(provider.mock.callCount(), 2)
 })

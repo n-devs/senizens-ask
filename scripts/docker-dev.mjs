@@ -32,7 +32,7 @@ try {
 const memory = chroma(process.env.CHROMA_URL)
 for (let attempt = 0; ; attempt++) {
   try {
-    await memory.ready()
+    await memory.ping()
     break
   } catch (error) {
     if (attempt >= 14) throw error

@@ -1,4 +1,4 @@
-import { div, h2, p, small } from '@elitjs/el'
+import { div, h2, p, small, span } from '@elitjs/el'
 import { RefreshCw, Sparkles, TriangleAlert } from 'lucide'
 import { action, icon } from '../../shared/ui.ts'
 import type { Store } from './store.ts'
@@ -48,11 +48,11 @@ export function analysis(store: Store, full = false) {
   return div({ className: full ? 'analysis-full' : 'source-card analysis-card', 'aria-busy': String(loading) }, header, body)
 }
 
-export const analysisLink = (store: Store) =>
+export const analysisLink = (open: () => void) =>
   action(
     'nav-link',
     'บทวิเคราะห์ AI',
-    () => store.panel('analysis'),
-    icon(Sparkles),
-    'บทวิเคราะห์ AI',
+    open,
+    icon(Sparkles, 18),
+    span('บทวิเคราะห์ AI'),
   )

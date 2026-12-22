@@ -41,6 +41,42 @@ services:
       interval: 3s
       timeout: 2s
       retries: 10
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: senizens-app:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+    ports:
+      - "127.0.0.1:3210:3210"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3210
+      # The port is published on loopback only, so plain-HTTP cookies are safe
+      # for this local demo; set AUTH_SECURE_COOKIE=true behind HTTPS.
+      AUTH_SECURE_COOKIE: "false"
+      HEALTH_PROBE: "true"
+      DATABASE_URL: postgresql://senizens:senizens_local@postgres:5432/senizens
+      MONGODB_URI: mongodb://mongo:27017/senizens
+      REDIS_URL: redis://redis:6379/0
+      CONFIG_TTL_SECONDS: ${CONFIG_TTL_SECONDS:-60}
+      CHROMA_URL: http://chroma:8000
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-}
+      SUPERADMIN_NAME: ${SUPERADMIN_NAME:-}
+      SUPERADMIN_USERNAME: ${SUPERADMIN_USERNAME:-}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_URI: ${OPENAI_URI:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+    restart: unless-stopped
 volumes:
   attendance-data:
   chat-memory:

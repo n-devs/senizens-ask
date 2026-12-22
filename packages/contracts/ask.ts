@@ -1,3 +1,11 @@
+import type { AccountDraft } from './accounts.ts'
+import type { PluginId } from './plugins.ts'
+import type { RosterDraft } from './roster.ts'
+import type { LeaveDraft } from './leave.ts'
+import type { SkillDraft } from './skills.ts'
+import type { BaseAgentDraft } from './agent-base.ts'
+import type { InstructionDraft } from './instructions.ts'
+
 export const maxQuestion = 500
 
 export interface Context {
@@ -11,7 +19,9 @@ export interface Context {
 export interface AskRequest {
   question: string
   context: Context
+  plugin?: PluginId
   preview?: boolean
+  accountHistory?: { question: string; reply: string }[]
 }
 
 export interface Source {
@@ -33,24 +43,49 @@ export interface Grid {
   rows: string[][]
 }
 
+export type ExecutiveCard =
+  | { kind: 'kpi'; title: string; value: number; unit: string; detail?: string }
+  | { kind: 'bar'; title: string; items: { label: string; value: number }[]; unit: string }
+  | { kind: 'table'; title: string; data: Grid }
+  | { kind: 'insight' | 'action'; title: string; text: string }
+
+export type CardSource = { id: string; card: Extract<ExecutiveCard, { kind: 'kpi' | 'bar' | 'table' }> }
+
+export interface ExecutiveReply {
+  title: string
+  summary: string
+  cards: ExecutiveCard[]
+  suggestions: string[]
+}
+
 export interface Answer {
+  accountDraft?: AccountDraft
+  rosterDraft?: RosterDraft
+  leaveDraft?: LeaveDraft
+  skillDraft?: SkillDraft
+  agentDraft?: BaseAgentDraft
+  instructionDraft?: InstructionDraft
   clarify?: boolean
   conversational?: boolean
   assistant?: {
     reply?: string
-    chat: 'local' | 'qwen' | 'unavailable'
+    chat: 'local' | 'qwen' | 'openai' | 'zai' | 'unavailable'
+    model?: string
     memory: 'off' | 'saved' | 'unavailable' | 'read'
     recalled: number
   }
   title: string
   context: Context
   summary: string
+  cards?: ExecutiveCard[]
   advice?: string
   chart?: { label: string; hours: number }[]
   change?: string
   table?: Grid
   evidence?: Grid
   suggestions: string[]
+  // Knowledge-base documents the agent drew on for this answer.
+  knowledge?: { title: string; filename: string }[]
 }
 
 const thaiMonths = [

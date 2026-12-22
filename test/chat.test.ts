@@ -8,6 +8,17 @@ import { defaults } from '../packages/contracts/config.ts'
 
 const db = loadDataset('docs')
 
+test('an AI enabled chat waits for the user instead of showing a local preview', () => {
+  let calls = 0
+  const store = chatStore({ ...db.catalog, config: defaults }, async (request) => {
+    calls++
+    return answer(db, request)
+  }, async () => ({ status: 'none' }))
+  store.init()
+  assert.equal(calls, 0)
+  assert.equal(store.state.value.current.turns.length, 0)
+})
+
 test('disabled chat controls cannot mutate the conversation', async () => {
   const config = { ...defaults, editChatTitle: false, bookmarks: false }
   const store = chatStore({ ...db.catalog, config }, async (request) => answer(db, request))

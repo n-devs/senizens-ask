@@ -3,6 +3,8 @@ import { readFile, stat } from 'node:fs/promises'
 import type { Dataset } from '../../../../packages/attendance/model.ts'
 import { maxAnalysis, type Analysis } from '../../../../packages/contracts/analysis.ts'
 import { datasetKey, otSummary } from './summary.ts'
+import { fullData, isAdministrator } from '../../../../packages/contracts/auth.ts'
+import { actor } from '../auth/routes.ts'
 
 // Reading the file never calls a model. Visitors cannot trigger Qwen Code from the web.
 export async function readAnalysis(file: string, db: Dataset): Promise<Analysis> {
@@ -24,8 +26,11 @@ export async function readAnalysis(file: string, db: Dataset): Promise<Analysis>
   }
 }
 
-export function registerAnalysis(router: ServerRouter, readDataset: () => Promise<Dataset>, file?: string) {
-  router.get('/api/analysis', async ({ res }: ServerRouteContext) => {
+export function registerAnalysis(router: ServerRouter, readDataset: () => Promise<Dataset>, file?: string, requireAuth = false) {
+  router.get('/api/analysis', async (ctx: ServerRouteContext) => {
+    const { res } = ctx
+    const user = actor(ctx)
+    if (requireAuth && (!user || !fullData(user.role) && !isAdministrator(user.role))) { res.json({ error: 'ไม่มีสิทธิ์เข้าถึงบทวิเคราะห์รวม' }, 403); return }
     if (!file) {
       res.json({ status: 'none' } satisfies Analysis)
       return

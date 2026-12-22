@@ -1,0 +1,32 @@
+.roster-icon { background: #e3f3ee; color: #247b61; }
+.roster-page .ta-view-button.active { color: #247b61; border-bottom-color: #247b61; }
+.roster-page .roster-filters { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }
+.roster-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+.roster-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 17px; margin: 0 18px 14px; font-size: 12px; color: #686970; }
+.roster-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.roster-scroll { overflow: auto; max-height: 65vh; }
+.roster-grid { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 12px; text-align: center; }
+.roster-grid :is(th,td) { min-width: 55px; border-right: 1px solid #ededf0; border-bottom: 1px solid #ededf0; padding: 5px; vertical-align: middle; }
+.roster-grid thead th { position: sticky; top: 0; background: #f5f6f7; z-index: 2; }
+.roster-grid .roster-sticky { position: sticky; left: 0; background: #fafafa; z-index: 1; text-align: left; min-width: 148px; max-width: 190px; padding: 10px 12px; }
+.roster-grid thead .roster-sticky { z-index: 3; }
+.roster-grid .roster-sticky small { color: #787980; font-size: 11px; white-space: normal; }
+.roster-day-link { border: 0; background: transparent; font: inherit; cursor: pointer; width: 100%; padding: 5px; display: grid; justify-content: center; }
+.roster-day-link:hover { background: #e5f2ed; }
+.roster-day-link strong { font-size: 15px; }
+.roster-day-link small { color: #777; }
+.roster-shift { display: inline-flex; justify-content: center; align-items: center; min-width: 30px; border-radius: 6px; padding: 3px 6px; font-size: 12px; font-weight: 600; }
+.roster-D { color: #17634d; background: #dff2e7; }.roster-N { color: #4a459d; background: #e9e5ff; }.roster-M { color: #266490; background: #e2effa; }.roster-OFF { color: #656970; background: #eeeef1; }.roster-empty { color: #8a8b92; background: #fafafa; border: 1px dashed #d7d8db; }
+.roster-cell-button, .roster-cell-read { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 49px; padding: 4px; width: 100%; border: 0; background: transparent; font: inherit; gap: 3px; }
+.roster-cell-button { border-radius: 7px; cursor: pointer; }.roster-cell-button:hover, .roster-cell-button:focus-visible { background: #e6f4ee; outline: 1px solid #247b61; }
+.roster-flags { display: flex; justify-content: center; gap: 3px; flex-wrap: wrap; min-height: 13px; }
+.roster-leave,.roster-pending,.roster-changed { font-size: 10px; font-weight: 500; padding: 1px 4px; border-radius: 4px; }.roster-leave { color: #a95e13; background: #fff0d7; }.roster-pending { color: #926220; background: #fff5de; }.roster-changed { color: #247b61; background: #e4f5ec; }
+.roster-conflict-cell { background: #fff7ec; }
+.roster-editor { border: 1px solid #c9e0d8; background: white; border-radius: 15px; padding: 18px; margin-bottom: 20px; }
+.roster-editor textarea { resize: vertical; min-height: 80px; border: 1px solid var(--line); border-radius: 9px; padding: 10px; font: inherit; }
+.roster-reason { margin: 12px 0; }.roster-review { display: grid; gap: 10px; }.roster-review > button { justify-self: start; }
+.roster-queue { display: grid; gap: 12px; }.roster-queue h2 { font-size: 19px; }
+.roster-request-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.roster-request-main { min-width: 0; display: grid; gap: 8px; }.roster-request-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }.roster-change { display: flex; gap: 8px; align-items: center; }.roster-request-main p { overflow-wrap: anywhere; }.roster-decision-note { color: #6b6c72; }
+.roster-state { display: inline-flex; padding: 3px 9px; border-radius: 15px; font-size: 12px; color: #6c6e76; background: #efeff1; }.roster-state.pending { color: #926220; background: #fff1d8; }.roster-state.approved { color: #226b4d; background: #e2f4eb; }.roster-state.rejected { color: #a63e36; background: #fce9e7; }
+@media(max-width:600px) { .roster-page .roster-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }.roster-page .ta-view-button { font-size: 11px; }.roster-request-card { flex-wrap: wrap; }.roster-grid .roster-sticky { min-width: 110px; max-width: 125px; } }

@@ -1,0 +1,12 @@
+/* Skill System + Agent System — reuse the plugin shell; only the registry specifics live here. */
+.plugin-icon.skill-system { background: #f3ecfd; color: #7a4fd0; }
+.plugin-icon.agent-system { background: #e4f2ea; color: #1f7a4d; }
+.plugin-icon.instructions-system { background: #fdf2e3; color: #b96a12; }
+.skill-editor, .skill-viewer { display: grid; gap: 10px; }
+.skill-instructions textarea { border: 1px solid #dddfe3; background: #fff; color: var(--ink); border-radius: 9px; padding: 9px 10px; font: inherit; width: 100%; min-height: 150px; resize: vertical; }
+.skill-roles { display: grid; gap: 6px; font-size: 13px; font-weight: 500; }
+.skill-text { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--wash); border-radius: 9px; padding: 12px; font-size: 13px; }
+.skill-badge { justify-self: start; padding: 3px 9px; border-radius: 99px; background: #f3ecfd; color: #7a4fd0; font-size: 12px; }
+.skill-access-head { display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap; }
+.plugin-role-check.unpermitted span { color: var(--muted); }
+.plugin-role-check.unpermitted small { color: var(--muted); font-weight: 400; }

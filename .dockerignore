@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.git
+.gitignore
+coverage
+.cache
+.qwen
+.zcode
+.claude
+test
+*.md
+!README.md
+!GUIDE.md
+compose.yaml
+Dockerfile
+.dockerignore
